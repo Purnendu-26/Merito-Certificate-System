@@ -1,0 +1,955 @@
+{% extends "base.html" %}
+{% block title %}Certificate Generator · Merito{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="rounded-2xl shadow-2xl p-8 mb-8 text-white" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-4xl font-bold mb-2 text-white">Bulk Certificate Generator</h2>
+                <p class="text-white opacity-90">Create professional certificates in minutes with our smart generator</p>
+            </div>
+            <div class="hidden md:block">
+                <i class="fas fa-certificate text-6xl text-white opacity-30"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="bg-white rounded-xl shadow-md p-2 mb-8 flex gap-2">
+        <button type="button" class="tab-button active flex-1 px-6 py-3 rounded-lg font-semibold transition-all" data-tab="setup" onclick="switchTab('setup')">
+            <i class="fas fa-upload mr-2"></i>
+            <span>Data & Template Setup</span>
+        </button>
+        <button type="button" class="tab-button flex-1 px-6 py-3 rounded-lg font-semibold transition-all" data-tab="configure" onclick="switchTab('configure')">
+            <i class="fas fa-cog mr-2"></i>
+            <span>Certificate Configuration</span>
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Tab 1: Data & Template Setup -->
+        <div id="setupTab" class="lg:col-span-2 space-y-8 tab-content">
+            <section class="bg-surface border border-secondary-200 rounded-lg shadow-custom-sm p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-semibold text-text-primary">Step 1 · Attendee Data</h3>
+                        <p class="text-text-secondary text-sm">Upload Excel or CSV with required columns</p>
+                    </div>
+                    {% if data_filename %}
+                        <span class="text-sm font-medium px-3 py-1 rounded-full" style="background: rgba(34, 197, 94, 0.1); color: #16a34a;">
+                            <i class="fas fa-check-circle mr-1"></i>{{ attendee_count }} attendees loaded
+                        </span>
+                    {% endif %}
+                </div>
+                
+
+                <form method="POST" enctype="multipart/form-data" class="flex flex-col gap-4" id="dataUploadForm">
+                    <input type="hidden" name="intent" value="upload_data">
+                    <input type="file" name="data_file" accept=".xlsx,.xls,.csv" class="border border-dashed border-secondary-300 rounded-lg p-4" id="dataFileInput">
+                    <button type="button" class="btn-secondary self-start" id="uploadDataBtn">
+                        <i class="fas fa-upload mr-2"></i>Upload Data File
+                    </button>
+                </form>
+
+                {% if data_preview %}
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-text-secondary">Showing first 10 of {{ attendee_count }} attendees</p>
+                            <button type="button" class="text-sm font-medium px-3 py-1.5 rounded-lg text-white" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);" onclick="showAllDataModal()">
+                                <i class="fas fa-table mr-1"></i>View All Data
+                            </button>
+                        </div>
+                        <div class="overflow-auto border border-secondary-200 rounded-lg">
+                            <table class="min-w-full text-sm">
+                                <thead class="bg-secondary-50 text-text-secondary">
+                                    <tr>
+                                        {% for key in data_preview[0].keys() %}
+                                            <th class="px-4 py-2 text-left font-medium">{{ key|capitalize }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in data_preview %}
+                                        <tr class="border-t border-secondary-100">
+                                            {% for value in row.values() %}
+                                                <td class="px-4 py-2 text-text-primary">{{ value }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- Template & Fonts Section -->
+            <section class="bg-white border-2 border-purple-100 rounded-2xl shadow-lg overflow-hidden">
+                <!-- Section Header -->
+                <div class="bg-gradient-to-r from-purple-50 to-purple-100 p-6 border-b-2 border-purple-200">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-image text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-purple-900">Certificate Templates</h3>
+                            <p class="text-purple-700 text-sm">Choose a template or upload your own design</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section Body -->
+                <div class="p-6 space-y-6">
+                    <!-- Upload Custom Template -->
+                    <form method="POST" enctype="multipart/form-data" id="templateUploadForm">
+                        <input type="hidden" name="intent" value="upload_template">
+                        <div class="border-2 border-dashed border-purple-300 rounded-xl p-6 text-center hover:border-purple-500 hover:bg-purple-50 transition-all">
+                            <input type="file" name="template_file" accept=".png,.jpg,.jpeg" class="hidden" id="templateFileInput">
+                            <label for="templateFileInput" class="cursor-pointer block">
+                                <i class="fas fa-plus-circle text-4xl text-purple-400 mb-3"></i>
+                                <p class="font-semibold text-purple-900 mb-1">Upload Custom Template</p>
+                                <p class="text-sm text-purple-600">PNG or JPG, recommended size: 1600x1100px</p>
+                            </label>
+                        </div>
+                    </form>
+
+                    <!-- Template Gallery -->
+                    <div>
+                        <h4 class="font-semibold text-lg text-purple-900 mb-4">Available Templates</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {% for template in templates %}
+                                <label class="group relative cursor-pointer">
+                                    <input type="radio" name="template_radio_proxy" value="{{ template.path.name }}" class="peer hidden" data-template-input data-template-url="{{ url_for('static', filename='uploads/templates/' ~ template.path.name) }}" {{ 'checked' if loop.first else '' }}>
+                                    
+                                    <!-- Template Card -->
+                                    <div class="border-3 rounded-xl overflow-hidden transition-all peer-checked:border-purple-600 peer-checked:shadow-xl peer-checked:scale-105 hover:shadow-lg" style="border: 3px solid #e2e8f0;">
+                                        <!-- Template Preview -->
+                                        <div class="aspect-[4/3] bg-gray-100 overflow-hidden relative">
+                                            <img src="{{ url_for('static', filename='uploads/templates/' ~ template.path.name) }}" alt="{{ template.name }}" class="w-full h-full object-cover">
+                                            
+                                            <!-- Selected Overlay -->
+                                            <div class="absolute inset-0 bg-purple-600 bg-opacity-0 peer-checked:bg-opacity-20 transition-all flex items-center justify-center">
+                                                <div class="hidden peer-checked:block">
+                                                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg">
+                                                        <i class="fas fa-check text-purple-600 text-2xl"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Template Info -->
+                                        <div class="p-4 bg-white">
+                                            <p class="font-bold text-gray-900 mb-1">{{ template.name }}</p>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs px-2 py-1 rounded-full" style="background: {{ '#e9d5ff' if template.is_default else '#dbeafe' }}; color: {{ '#7c3aed' if template.is_default else '#2563eb' }};">
+                                                    {{ 'Default' if template.is_default else 'Custom' }}
+                                                </span>
+                                                <span class="text-xs text-gray-500 peer-checked:text-purple-600 peer-checked:font-semibold">
+                                                    <i class="fas fa-circle text-xs mr-1"></i>
+                                                    <span class="peer-checked:inline hidden">Select</span>
+                                                    <span class="peer-checked:hidden">Click to select</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar for Tab 1 -->
+        <div class="space-y-8">
+            <section class="bg-surface border border-secondary-200 rounded-lg shadow-custom-sm p-6 space-y-3">
+                <h3 class="text-xl font-semibold text-text-primary">Setup Tips</h3>
+                <ul class="text-sm text-text-secondary space-y-2 list-disc list-inside">
+                    <li>Upload Excel/CSV with Name, Course, Email columns</li>
+                    <li>Choose a template or upload your own design</li>
+                    <li>Select a font that matches your certificate style</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <!-- Tab 2: Certificate Configuration -->
+    <div id="configureTab" class="tab-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-8">
+                <section class="bg-surface border border-secondary-200 rounded-lg shadow-custom-sm p-6 space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-text-primary">Common Details</h3>
+                        <p class="text-text-secondary text-sm">These values remain constant across all certificates.</p>
+                    </div>
+                <form method="POST" id="certificateForm" class="space-y-6">
+                    <input type="hidden" name="intent" id="certificateFormIntent">
+                    <input type="hidden" name="mapping_json" id="mapping_json" value="{}">
+                    <input type="hidden" name="template_filename" id="template_filename" value="{{ templates[0].path.name if templates else '' }}">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="floating-label-group">
+                            <input type="text" name="event_name" id="event_name" class="floating-label-input" placeholder=" ">
+                            <label class="floating-label" for="event_name">Event Name</label>
+                        </div>
+                        <div class="floating-label-group">
+                            <input type="text" name="event_body" id="event_body" class="floating-label-input" placeholder=" ">
+                            <label class="floating-label" for="event_body">Organising Body / Tagline</label>
+                        </div>
+                        <div class="floating-label-group">
+                            <input type="text" name="signature_name" id="signature_name" class="floating-label-input" placeholder=" ">
+                            <label class="floating-label" for="signature_name">Signature Name</label>
+                        </div>
+                        <div class="floating-label-group">
+                            <input type="text" name="certificate_date" id="certificate_date" class="floating-label-input" placeholder=" ">
+                            <label class="floating-label" for="certificate_date">Displayed Date</label>
+                        </div>
+                        <div class="floating-label-group">
+                            <input type="text" name="certificate_prefix" id="certificate_prefix" class="floating-label-input" placeholder=" " value="001">
+                            <label class="floating-label" for="certificate_prefix">Certificate No. Prefix</label>
+                        </div>
+                        <div class="floating-label-group">
+                            <input type="text" name="certificate_date_code" id="certificate_date_code" class="floating-label-input" placeholder=" " value="{{ now().strftime('%d%m%Y') }}">
+                            <label class="floating-label" for="certificate_date_code">Date Code (for numbering)</label>
+                        </div>
+                    </div>
+
+                    <!-- Font Selection with Visual Preview -->
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-text-primary flex items-center gap-2">
+                            <i class="fas fa-font text-purple-600"></i>
+                            Choose Font Family
+                        </h4>
+                        <p class="text-sm text-text-secondary">Select a font style for your certificates</p>
+                        
+                        <input type="hidden" name="font_name" id="font_name" required>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {% for font in fonts %}
+                                <label class="group cursor-pointer font-selector-card">
+                                    <input type="radio" name="font_radio" value="{{ font.name }}" class="hidden font-radio-input" {{ 'checked' if loop.first else '' }} data-font-name="{{ font.name }}">
+                                    
+                                    <div class="border-2 rounded-xl p-4 transition-all hover:shadow-md font-card" style="border-color: #e2e8f0;">
+                                        <!-- Font Name -->
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="font-semibold text-gray-900">{{ font.name }}</span>
+                                            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all font-check" style="border-color: #cbd5e1;">
+                                                <i class="fas fa-check text-white text-xs hidden"></i>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Font Preview with Better Styling -->
+                                        <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-5 border-2 border-gray-200 relative overflow-hidden">
+                                            <!-- Decorative background -->
+                                            <div class="absolute top-0 right-0 w-32 h-32 bg-purple-100 rounded-full opacity-20 -mr-16 -mt-16"></div>
+                                            
+                                            <!-- Font samples with different styles to show character -->
+                                            <div class="relative z-10">
+                                                {% if 'Bold' in font.name or 'bold' in font.name %}
+                                                    <p class="text-3xl mb-2 font-black tracking-tight" style="line-height: 1.2;">Certificate</p>
+                                                    <p class="text-lg font-bold text-gray-700 mb-1">ACHIEVEMENT</p>
+                                                {% elif 'Serif' in font.name or 'serif' in font.name %}
+                                                    <p class="text-3xl mb-2" style="font-family: Georgia, serif; line-height: 1.2;">Certificate</p>
+                                                    <p class="text-lg text-gray-700 mb-1" style="font-family: Georgia, serif;">ACHIEVEMENT</p>
+                                                {% elif 'Mono' in font.name or 'mono' in font.name %}
+                                                    <p class="text-3xl mb-2" style="font-family: 'Courier New', monospace; line-height: 1.2;">Certificate</p>
+                                                    <p class="text-lg text-gray-700 mb-1" style="font-family: 'Courier New', monospace;">ACHIEVEMENT</p>
+                                                {% else %}
+                                                    <p class="text-3xl mb-2 font-semibold" style="line-height: 1.2;">Certificate</p>
+                                                    <p class="text-lg text-gray-700 mb-1">ACHIEVEMENT</p>
+                                                {% endif %}
+                                                <p class="text-sm text-gray-500 font-mono">AaBbCc 123 XYZ</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Font Characteristics -->
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            {% if 'Bold' in font.name %}
+                                                <span class="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-full font-semibold">
+                                                    <i class="fas fa-bold mr-1"></i>Bold
+                                                </span>
+                                            {% endif %}
+                                            {% if 'Serif' in font.name %}
+                                                <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full font-semibold">
+                                                    <i class="fas fa-font mr-1"></i>Serif
+                                                </span>
+                                            {% elif 'Sans' in font.name %}
+                                                <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-semibold">
+                                                    <i class="fas fa-font mr-1"></i>Sans-Serif
+                                                </span>
+                                            {% endif %}
+                                            {% if 'Mono' in font.name %}
+                                                <span class="px-2 py-1 bg-orange-100 text-orange-700 text-xs rounded-full font-semibold">
+                                                    <i class="fas fa-code mr-1"></i>Monospace
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <!-- Selected Indicator -->
+                                        <div class="mt-3 text-center">
+                                            <span class="text-xs font-medium text-gray-400 font-selected-text">
+                                                <i class="fas fa-circle mr-1"></i>Click to select
+                                            </span>
+                                        </div>
+                                    </div>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-semibold text-text-primary">Coordinate Mapping</h4>
+                        <div class="flex flex-wrap gap-3" id="fieldSelector">
+                            {% for field in mapper_fields %}
+                                <button type="button" class="px-3 py-1 rounded-full border border-secondary-300 text-sm text-text-secondary hover:border-primary hover:text-primary transition-fast field-chip" data-field="{{ field.key }}">
+                                    {{ field.label }}
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div class="lg:col-span-2 border border-secondary-200 rounded-lg overflow-hidden relative">
+                                <div class="aspect-[4/3] bg-secondary-50 flex items-center justify-center relative" id="templateCanvas">
+                                    <img id="templateImage" src="{{ url_for('static', filename='uploads/templates/' ~ templates[0].path.name) if templates else '' }}" alt="Template preview" class="object-contain max-h-[70vh]">
+                                    <div id="templateMarkers" class="absolute inset-0 pointer-events-none"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-4 border border-secondary-200 rounded-lg p-4">
+                                <h5 class="font-medium text-text-primary">Selected Field Settings</h5>
+                                <div class="floating-label-group">
+                                    <input type="number" id="fontSizeInput" class="floating-label-input" placeholder=" " min="12" max="120" step="2">
+                                    <label class="floating-label" for="fontSizeInput">Font Size</label>
+                                </div>
+                                <div class="floating-label-group">
+                                    <input type="color" id="fontColorInput" class="floating-label-input h-12" value="#1E293B">
+                                    <label class="floating-label" for="fontColorInput">Font Color</label>
+                                </div>
+                                <div class="floating-label-group">
+                                    <select id="alignmentInput" class="floating-label-input">
+                                        <option value="center">Center</option>
+                                        <option value="left">Left</option>
+                                        <option value="right">Right</option>
+                                    </select>
+                                    <label class="floating-label" for="alignmentInput">Alignment</label>
+                                </div>
+                                <p class="text-xs text-text-secondary">Click anywhere on the certificate to set coordinates for the active field.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <button type="button" class="btn-secondary" data-intent="generate_preview" id="previewBtn">
+                            <i class="fas fa-eye mr-2"></i>Preview with Sample Data
+                        </button>
+                        <button type="button" class="btn-primary" data-intent="generate_certificates" id="generateBtn">
+                            <i class="fas fa-bolt mr-2"></i>Generate Certificates
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <div class="space-y-8">
+            <section class="bg-surface border border-secondary-200 rounded-lg shadow-custom-sm p-6 space-y-4">
+                <h3 class="text-xl font-semibold text-text-primary">Live Preview</h3>
+                <p class="text-text-secondary text-sm">Generate a quick preview using the first attendee row.</p>
+                {% if preview_image %}
+                    <img src="{{ preview_image }}" alt="Certificate preview" class="rounded-lg border border-secondary-200">
+                {% else %}
+                    <div class="p-6 border border-dashed border-secondary-300 rounded-lg text-center text-text-secondary text-sm">
+                        No preview yet. Configure coordinates and click “Preview”.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="bg-surface border border-secondary-200 rounded-lg shadow-custom-sm p-6 space-y-3">
+                <h3 class="text-xl font-semibold text-text-primary">Configuration Tips</h3>
+                <ul class="text-sm text-text-secondary space-y-2 list-disc list-inside">
+                    <li>Click on the template to place text fields</li>
+                    <li>Adjust font size and color for each field</li>
+                    <li>Generate preview before creating all certificates</li>
+                    <li>Use consistent coordinates for similar templates</li>
+                </ul>
+            </section>
+        </div>
+        </div>
+    </div>
+</div>
+<!-- Certificate Preview Modal -->
+<div id="previewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px); z-index: 10001; align-items: center; justify-content: center; overflow-y: auto;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full m-4 flex flex-col" style="max-width: 1000px; max-height: 95vh; animation: fadeIn 0.3s ease-out;">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-secondary-200" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);">
+            <div class="text-white">
+                <h3 class="text-2xl font-bold flex items-center gap-2">
+                    <i class="fas fa-eye"></i>
+                    Certificate Preview
+                </h3>
+                <p class="text-sm mt-1 opacity-90">Review your certificate before generating</p>
+            </div>
+            <button type="button" class="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white hover:bg-opacity-20 transition-colors text-white" onclick="closePreviewModal()">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Modal Body - Certificate Preview -->
+        <div class="flex-1 overflow-auto p-6 bg-gray-50">
+            <div class="bg-white rounded-xl shadow-lg p-4 mb-4">
+                <img id="previewImage" src="" alt="Certificate Preview" class="w-full h-auto rounded-lg">
+            </div>
+            
+            <!-- Preview Info -->
+            <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-info-circle text-blue-600 text-xl mt-0.5"></i>
+                    <div>
+                        <p class="font-semibold text-blue-900 mb-1">Preview Generated Successfully</p>
+                        <p class="text-sm text-blue-700">This is a sample certificate using the first attendee's data. Review the layout, fonts, and positioning before generating all certificates.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal Footer - Actions -->
+        <div class="flex items-center justify-between p-6 border-t border-secondary-200 bg-gray-50">
+            <button type="button" class="px-6 py-3 rounded-lg font-medium text-gray-700 hover:bg-gray-200 transition-colors" onclick="closePreviewModal()">
+                <i class="fas fa-times mr-2"></i>Close Preview
+            </button>
+            <div class="flex gap-3">
+                <button type="button" class="px-6 py-3 rounded-lg font-medium text-white hover:shadow-lg transition-all" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="regeneratePreview()">
+                    <i class="fas fa-redo mr-2"></i>Regenerate Preview
+                </button>
+                <button type="button" class="px-6 py-3 rounded-lg font-medium text-white hover:shadow-lg transition-all" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="proceedToGenerate()">
+                    <i class="fas fa-bolt mr-2"></i>Generate All Certificates
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View All Data Modal -->
+<div id="allDataModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full h-full m-4 flex flex-col" style="max-width: 1200px; max-height: 90vh; animation: fadeIn 0.3s ease-out;">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-6 border-b border-secondary-200">
+            <div>
+                <h3 class="text-2xl font-bold" style="color: #1e293b;">All Attendee Data</h3>
+                <p class="text-sm mt-1" style="color: #64748b;">{{ attendee_count }} total attendees</p>
+            </div>
+            <button type="button" class="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-secondary-100 transition-colors" onclick="closeAllDataModal()">
+                <i class="fas fa-times text-xl" style="color: #64748b;"></i>
+            </button>
+        </div>
+        
+        <!-- Modal Body - Scrollable Table -->
+        <div class="flex-1 overflow-auto p-6">
+            <div class="border border-secondary-200 rounded-lg overflow-hidden">
+                <table class="min-w-full text-sm">
+                    <thead class="sticky top-0 bg-secondary-50 text-text-secondary" style="box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-semibold" style="background: #f8fafc;">#</th>
+                            {% if all_attendees and all_attendees|length > 0 %}
+                                {% for key in all_attendees[0].keys() %}
+                                    <th class="px-4 py-3 text-left font-semibold" style="background: #f8fafc;">{{ key|capitalize }}</th>
+                                {% endfor %}
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in all_attendees %}
+                            <tr class="border-t border-secondary-100 hover:bg-secondary-50 transition-colors">
+                                <td class="px-4 py-3 font-medium" style="color: #512888;">{{ loop.index }}</td>
+                                {% for value in row.values() %}
+                                    <td class="px-4 py-3 text-text-primary">{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-between p-6 border-t border-secondary-200" style="background: #f8fafc;">
+            <div class="text-sm" style="color: #64748b;">
+                <i class="fas fa-info-circle mr-1"></i>
+                Scroll to view all {{ attendee_count }} attendees
+            </div>
+            <button type="button" class="px-6 py-2.5 rounded-lg font-medium text-white" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);" onclick="closeAllDataModal()">
+                <i class="fas fa-check mr-2"></i>Done
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Error Modal -->
+<div id="uploadErrorModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full" style="margin: 20px; animation: fadeIn 0.3s ease-out;">
+        <div class="text-center mb-6">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);">
+                <i class="fas fa-exclamation-triangle text-4xl" style="color: #dc2626;"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2" style="color: #1e293b;">Upload Failed</h3>
+            <p class="text-sm mb-4" style="color: #64748b;" id="errorModalMessage">There was an issue with your file</p>
+        </div>
+        
+        <div class="p-4 rounded-lg mb-6" style="background: rgba(239, 68, 68, 0.05); border: 2px solid rgba(239, 68, 68, 0.2);">
+            <p class="text-sm font-medium mb-3" style="color: #dc2626;">Common Issues:</p>
+            <ul class="space-y-2 text-sm" style="color: #64748b;">
+                <li class="flex items-start">
+                    <i class="fas fa-times-circle mt-0.5 mr-2" style="color: #dc2626;"></i>
+                    <span>Missing required columns: <strong>Name</strong>, <strong>Course</strong>, <strong>Email</strong></span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-times-circle mt-0.5 mr-2" style="color: #dc2626;"></i>
+                    <span>Corrupted or incomplete CSV/Excel file</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-times-circle mt-0.5 mr-2" style="color: #dc2626;"></i>
+                    <span>Special characters or formatting issues in data</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fas fa-times-circle mt-0.5 mr-2" style="color: #dc2626;"></i>
+                    <span>Empty rows or incomplete entries</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="flex gap-3">
+            <button type="button" class="flex-1 px-4 py-3 rounded-lg font-medium text-sm text-white" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);" onclick="closeErrorModal()">
+                <i class="fas fa-times mr-2"></i>Close
+            </button>
+            <button type="button" class="flex-1 px-4 py-3 rounded-lg font-medium text-sm text-white" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);" onclick="retryUpload()">
+                <i class="fas fa-redo mr-2"></i>Upload Different File
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- File Upload Warning Modal -->
+<div id="uploadWarningModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 9998; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full" style="margin: 20px; animation: fadeIn 0.3s ease-out;">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, rgba(81, 40, 136, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);">
+                <i class="fas fa-info-circle text-3xl" style="color: #512888;"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2" style="color: #1e293b;">File Upload Requirements</h3>
+            <p class="text-sm" style="color: #64748b;">Please ensure your file meets these requirements</p>
+        </div>
+        
+        <div class="space-y-4 mb-6">
+            <div class="flex items-start p-3 rounded-lg" style="background: rgba(81, 40, 136, 0.05);">
+                <i class="fas fa-check-circle mt-1 mr-3" style="color: #512888;"></i>
+                <div>
+                    <p class="font-semibold text-sm mb-1" style="color: #1e293b;">Required Columns</p>
+                    <p class="text-sm" style="color: #64748b;">Your Excel/CSV must have: <strong>Name</strong>, <strong>Course</strong>, and <strong>Email</strong></p>
+                </div>
+            </div>
+            
+            <div class="flex items-start p-3 rounded-lg" style="background: rgba(81, 40, 136, 0.05);">
+                <i class="fas fa-check-circle mt-1 mr-3" style="color: #512888;"></i>
+                <div>
+                    <p class="font-semibold text-sm mb-1" style="color: #1e293b;">Accepted Formats</p>
+                    <p class="text-sm" style="color: #64748b;">.xlsx, .xls, or .csv files only</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start p-3 rounded-lg" style="background: rgba(81, 40, 136, 0.05);">
+                <i class="fas fa-check-circle mt-1 mr-3" style="color: #512888;"></i>
+                <div>
+                    <p class="font-semibold text-sm mb-1" style="color: #1e293b;">Column Names</p>
+                    <p class="text-sm" style="color: #64748b;">Case-insensitive. Variations like "Student Name", "Participant Name" are accepted</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex gap-3">
+            <button type="button" class="flex-1 px-4 py-3 rounded-lg font-medium text-sm" style="background: #e2e8f0; color: #475569;" onclick="closeUploadWarning()">
+                Cancel
+            </button>
+            <button type="button" class="flex-1 px-4 py-3 rounded-lg font-medium text-sm text-white" style="background: linear-gradient(135deg, #512888 0%, #7c3aed 100%);" onclick="proceedWithUpload()">
+                <i class="fas fa-upload mr-2"></i>Proceed to Upload
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles for Modern UI -->
+<style>
+/* Tab Styles */
+.tab-button {
+    color: #64748b;
+    background: transparent;
+}
+.tab-button.active {
+    color: #512888;
+    background: linear-gradient(135deg, rgba(81, 40, 136, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+    border-bottom: 3px solid #512888;
+}
+.tab-button:hover:not(.active) {
+    background: rgba(81, 40, 136, 0.05);
+}
+.tab-content {
+    display: none;
+}
+.tab-content.active {
+    display: block;
+}
+</style>
+
+<!-- Loading Spinner Overlay -->
+<style>
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes pulse-scale {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.9; }
+}
+@keyframes fade-in-out {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+.spinner-ring {
+    animation: spin 1s linear infinite;
+}
+.spinner-icon {
+    animation: pulse-scale 1.5s ease-in-out infinite;
+}
+.spinner-dot {
+    animation: fade-in-out 1.4s ease-in-out infinite;
+}
+</style>
+
+<div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
+    <div class="bg-white rounded-3xl shadow-2xl p-12 max-w-lg w-full text-center" style="animation: fadeIn 0.3s ease-out; margin: 20px;">
+            <!-- Modern Spinner -->
+            <div class="relative mx-auto mb-8" style="width: 100px; height: 100px;">
+                <!-- Outer ring -->
+                <div class="absolute rounded-full" style="top: 0; left: 0; right: 0; bottom: 0; border: 5px solid #e9d5ff;"></div>
+                
+                <!-- Spinning gradient ring -->
+                <div class="absolute rounded-full spinner-ring" style="top: 0; left: 0; right: 0; bottom: 0; border: 5px solid transparent; border-top-color: #512888; border-right-color: #7c3aed;"></div>
+                
+                <!-- Inner glow circle -->
+                <div class="absolute rounded-full" style="top: 12px; left: 12px; right: 12px; bottom: 12px; background: linear-gradient(135deg, rgba(81, 40, 136, 0.08) 0%, rgba(124, 58, 237, 0.08) 100%);"></div>
+                
+                <!-- Center icon -->
+                <div class="absolute" style="top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-certificate spinner-icon" style="font-size: 42px; color: #512888;"></i>
+                </div>
+            </div>
+        
+        <!-- Loading Message -->
+        <h3 class="font-bold mb-3" id="loadingTitle" style="font-size: 24px; color: #1e293b;">Processing...</h3>
+        <p class="mb-6" id="loadingMessage" style="font-size: 15px; color: #64748b; line-height: 1.6;">Please wait while we work our magic</p>
+        
+        <!-- Creative Tagline -->
+        <div class="mt-8 p-5 rounded-xl" style="background: linear-gradient(135deg, rgba(81, 40, 136, 0.05) 0%, rgba(124, 58, 237, 0.05) 100%); border: 2px solid rgba(81, 40, 136, 0.15);">
+            <p class="italic" id="loadingTagline" style="font-size: 15px; color: #512888; line-height: 1.5;">
+                <i class="fas fa-quote-left" style="font-size: 12px; margin-right: 6px; opacity: 0.6;"></i>
+                It's not just about the certifications
+                <i class="fas fa-quote-right" style="font-size: 12px; margin-left: 6px; opacity: 0.6;"></i>
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block body_scripts %}
+<script>
+    window.meritoMapperConfig = {
+        fields: {{ mapper_fields|tojson }},
+        mapping: {},
+        defaultFontSize: 42
+    };
+</script>
+<script src="{{ url_for('static', filename='js/coords.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/preview.js') }}" defer></script>
+
+<script>
+// Loading overlay functionality
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingTitle = document.getElementById('loadingTitle');
+const loadingMessage = document.getElementById('loadingMessage');
+const loadingTagline = document.getElementById('loadingTagline');
+
+// Creative taglines that rotate
+const taglines = [
+    "It's not just about the certifications",
+    "Creating memories, one certificate at a time",
+    "Excellence is being crafted right now",
+    "Your achievements deserve recognition",
+    "Making every accomplishment count",
+    "Turning hard work into certificates",
+    "Celebrating success, digitally",
+    "Quality certificates, every single time"
+];
+
+function showLoading(title, message) {
+    loadingTitle.textContent = title;
+    loadingMessage.textContent = message;
+    
+    // Random tagline
+    const randomTagline = taglines[Math.floor(Math.random() * taglines.length)];
+    loadingTagline.innerHTML = `
+        <i class="fas fa-quote-left" style="font-size: 12px; margin-right: 6px; opacity: 0.6;"></i>
+        ${randomTagline}
+        <i class="fas fa-quote-right" style="font-size: 12px; margin-left: 6px; opacity: 0.6;"></i>
+    `;
+    
+    loadingOverlay.style.display = 'flex';
+}
+
+function hideLoading() {
+    loadingOverlay.style.display = 'none';
+}
+
+// Modal elements
+const uploadWarningModal = document.getElementById('uploadWarningModal');
+const uploadErrorModal = document.getElementById('uploadErrorModal');
+const allDataModal = document.getElementById('allDataModal');
+const errorModalMessage = document.getElementById('errorModalMessage');
+let pendingUpload = false;
+
+// All data modal functions
+function showAllDataModal() {
+    allDataModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+}
+
+function closeAllDataModal() {
+    allDataModal.style.display = 'none';
+    document.body.style.overflow = ''; // Restore scrolling
+}
+
+function showUploadWarning() {
+    uploadWarningModal.style.display = 'flex';
+}
+
+function closeUploadWarning() {
+    uploadWarningModal.style.display = 'none';
+    pendingUpload = false;
+}
+
+function proceedWithUpload() {
+    closeUploadWarning();
+    // Show loading spinner immediately
+    showLoading('Uploading Data...', 'Reading your Excel file and processing attendee information');
+    // Small delay to ensure spinner is visible before form submits
+    setTimeout(function() {
+        document.getElementById('dataUploadForm').submit();
+    }, 100);
+}
+
+function showErrorModal(message) {
+    hideLoading(); // Hide loading spinner first
+    errorModalMessage.textContent = message;
+    uploadErrorModal.style.display = 'flex';
+}
+
+function closeErrorModal() {
+    uploadErrorModal.style.display = 'none';
+}
+
+function retryUpload() {
+    closeErrorModal();
+    document.getElementById('dataFileInput').value = ''; // Clear file input
+    document.getElementById('dataFileInput').click(); // Open file picker
+}
+
+// Tab switching functionality
+function switchTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    const selectedTab = document.getElementById(tabName + 'Tab');
+    if (selectedTab) {
+        selectedTab.classList.add('active');
+    }
+    
+    // Activate selected button
+    const selectedBtn = document.querySelector(`[data-tab="${tabName}"]`);
+    if (selectedBtn) {
+        selectedBtn.classList.add('active');
+    }
+}
+
+// File name display update
+function updateFileName(input) {
+    const display = document.getElementById('fileNameDisplay');
+    if (input.files.length > 0) {
+        display.textContent = input.files[0].name;
+        display.classList.add('font-semibold');
+    }
+}
+
+// Font selection handler
+document.addEventListener('DOMContentLoaded', function() {
+    const fontRadios = document.querySelectorAll('.font-radio-input');
+    const fontNameInput = document.getElementById('font_name');
+    
+    fontRadios.forEach(radio => {
+        // Set initial value
+        if (radio.checked) {
+            fontNameInput.value = radio.value;
+            updateFontCardSelection(radio);
+        }
+        
+        // Handle selection
+        radio.addEventListener('change', function() {
+            if (this.checked) {
+                fontNameInput.value = this.value;
+                
+                // Update all cards
+                fontRadios.forEach(r => {
+                    updateFontCardSelection(r);
+                });
+            }
+        });
+    });
+    
+    function updateFontCardSelection(radio) {
+        const card = radio.closest('.font-selector-card');
+        const fontCard = card.querySelector('.font-card');
+        const fontCheck = card.querySelector('.font-check');
+        const checkIcon = fontCheck.querySelector('i');
+        const selectedText = card.querySelector('.font-selected-text');
+        
+        if (radio.checked) {
+            // Selected state
+            fontCard.style.borderColor = '#7c3aed';
+            fontCard.classList.add('shadow-lg');
+            fontCheck.style.backgroundColor = '#7c3aed';
+            fontCheck.style.borderColor = '#7c3aed';
+            checkIcon.classList.remove('hidden');
+            selectedText.innerHTML = '<i class="fas fa-check-circle mr-1"></i>Selected';
+            selectedText.style.color = '#7c3aed';
+        } else {
+            // Unselected state
+            fontCard.style.borderColor = '#e2e8f0';
+            fontCard.classList.remove('shadow-lg');
+            fontCheck.style.backgroundColor = 'transparent';
+            fontCheck.style.borderColor = '#cbd5e1';
+            checkIcon.classList.add('hidden');
+            selectedText.innerHTML = '<i class="fas fa-circle mr-1"></i>Click to select';
+            selectedText.style.color = '#9ca3af';
+        }
+    }
+});
+
+// Check if there's an upload error on page load
+window.addEventListener('DOMContentLoaded', function() {
+    // Check if there's a preview image (means we're coming back from preview generation)
+    const hasPreview = '{{ preview_image }}' !== '';
+    const hasData = '{{ data_filename }}' !== '';
+    
+    // If preview exists or data is loaded, show configure tab, otherwise show setup tab
+    if (hasPreview || (hasData && window.location.hash === '#configure')) {
+        switchTab('configure');
+        
+        // Show preview modal if preview was just generated
+        if (hasPreview) {
+            setTimeout(function() {
+                showPreviewModal('{{ preview_image }}');
+            }, 500);
+        }
+    } else {
+        switchTab('setup');
+    }
+    
+    const uploadError = '{{ session.get("upload_error", "") }}';
+    if (uploadError) {
+        setTimeout(function() {
+            showErrorModal(uploadError);
+        }, 300);
+    }
+});
+
+// Data upload button click - show warning first
+document.getElementById('uploadDataBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('dataFileInput');
+    
+    if (fileInput.files.length === 0) {
+        alert('Please select a file first');
+        return;
+    }
+    
+    showUploadWarning();
+});
+
+// Data upload form - no need for submit listener since we handle it in proceedWithUpload
+
+// Template upload form
+document.getElementById('templateUploadForm').addEventListener('submit', function(e) {
+    const fileInput = document.getElementById('templateFileInput');
+    if (fileInput.files.length > 0) {
+        showLoading('Uploading Template...', 'Processing your certificate template image');
+    }
+});
+
+// Preview modal functions
+const previewModal = document.getElementById('previewModal');
+const previewImage = document.getElementById('previewImage');
+
+function showPreviewModal(imageUrl) {
+    previewImage.src = imageUrl;
+    previewModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closePreviewModal() {
+    previewModal.style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function regeneratePreview() {
+    closePreviewModal();
+    document.getElementById('previewBtn').click();
+}
+
+function proceedToGenerate() {
+    closePreviewModal();
+    if (confirm('Generate certificates for all ' + '{{ attendee_count }}' + ' attendees? This may take a few minutes.')) {
+        document.getElementById('generateBtn').click();
+    }
+}
+
+// Preview button - set hash to stay on configure tab after reload
+document.getElementById('previewBtn').addEventListener('click', function() {
+    // Set hash to remember we're on configure tab
+    window.location.hash = 'configure';
+    
+    // Set form intent and submit
+    document.getElementById('certificateFormIntent').value = 'generate_preview';
+    showLoading('Generating Preview...', 'Creating a sample certificate with your settings');
+    document.getElementById('certificateForm').submit();
+});
+
+// Generate certificates button
+document.getElementById('generateBtn').addEventListener('click', function() {
+    showLoading('Generating Certificates...', 'This may take a few moments depending on the number of attendees');
+    // The form will submit and download will start
+});
+</script>
+{% endblock %}
+
+

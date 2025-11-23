@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Merito{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="mb-8">
+    <div class="rounded-2xl p-6 border shadow-lg" style="background: linear-gradient(135deg, rgba(107, 62, 122, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%); border-color: rgba(107, 62, 122, 0.2);">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-text-primary mb-2">
+                    Welcome back, {{ current_user.name }}! 👋
+                </h2>
+                <p class="text-text-secondary mb-2">
+                    {% if current_user.role == 'admin' %}
+                        Manage your events and generate certificates efficiently
+                    {% else %}
+                        Discover upcoming events and view your certificates
+                    {% endif %}
+                </p>
+                <p class="text-sm italic" style="color: #6B3E7A;">
+                    <i class="fas fa-quote-left mr-1"></i>
+                    It's not just about the certifications
+                    <i class="fas fa-quote-right ml-1"></i>
+                </p>
+            </div>
+            <div class="hidden md:block">
+                <img src="{{ url_for('static', filename='images/merito-logo.png') }}" alt="Merito Logo" class="h-20 w-20 rounded-full shadow-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="h-20 w-20 rounded-2xl shadow-lg hidden" style="background: linear-gradient(135deg, #6B3E7A 0%, #2563EB 100%); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-{% if current_user.role == 'admin' %}crown{% else %}graduation-cap{% endif %} text-3xl text-white"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if current_user.role == 'admin' %}
+<!-- Admin Dashboard -->
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Events -->
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Total Events</p>
+                <p class="text-3xl font-bold text-text-primary">{{ stats.total_events or 0 }}</p>
+                <p class="text-xs text-success mt-2">
+                    <i class="fas fa-arrow-up mr-1"></i>
+                    Active this month
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-calendar-alt text-primary text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Generated -->
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Certificates</p>
+                <p class="text-3xl font-bold text-text-primary">{{ stats.total_certificates or 0 }}</p>
+                <p class="text-xs text-success mt-2">
+                    <i class="fas fa-arrow-up mr-1"></i>
+                    Generated
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-success-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-certificate text-success text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Users -->
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Active Users</p>
+                <p class="text-3xl font-bold text-text-primary">{{ stats.active_users or 0 }}</p>
+                <p class="text-xs text-accent mt-2">
+                    <i class="fas fa-users mr-1"></i>
+                    Registered
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-accent-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-users text-accent text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Pending</p>
+                <p class="text-3xl font-bold text-text-primary">{{ stats.pending_tasks or 0 }}</p>
+                <p class="text-xs text-warning mt-2">
+                    <i class="fas fa-clock mr-1"></i>
+                    Tasks
+                </p>
+            </div>
+            <div class="w-12 h-12 bg-warning-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-tasks text-warning text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <a href="{{ url_for('manage_events') }}" class="card card-interactive hover-lift">
+        <div class="card-body">
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-calendar-plus text-primary text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-text-primary">Manage Events</h3>
+                    <p class="text-sm text-text-secondary">Create and organize events</p>
+                </div>
+            </div>
+            <div class="flex items-center text-primary text-sm font-medium">
+                Go to Events <i class="fas fa-arrow-right ml-2"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('certificates') }}" class="card card-interactive hover-lift">
+        <div class="card-body">
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 bg-success-100 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-certificate text-success text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-text-primary">Generate Certificates</h3>
+                    <p class="text-sm text-text-secondary">Bulk certificate creation</p>
+                </div>
+            </div>
+            <div class="flex items-center text-success text-sm font-medium">
+                Generate Now <i class="fas fa-arrow-right ml-2"></i>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('winner_certificates') }}" class="card card-interactive hover-lift">
+        <div class="card-body">
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 bg-warning-100 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-trophy text-warning text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-text-primary">Winner Certificates</h3>
+                    <p class="text-sm text-text-secondary">Award certificates</p>
+                </div>
+            </div>
+            <div class="flex items-center text-warning text-sm font-medium">
+                Create Awards <i class="fas fa-arrow-right ml-2"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Recent Activity -->
+<div class="card">
+    <div class="card-header">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-text-primary">
+                <i class="fas fa-history mr-2"></i>Recent Activity
+            </h3>
+            <a href="#" class="text-sm text-primary hover:text-primary-700 font-medium">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if recent_activities %}
+            <div class="space-y-4">
+                {% for activity in recent_activities %}
+                <div class="flex items-start space-x-3 p-3 rounded-lg hover:bg-secondary-50 transition-fast">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 bg-{{ activity.color }}-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-{{ activity.icon }} text-{{ activity.color }}"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-text-primary">{{ activity.description }}</p>
+                        <p class="text-xs text-text-secondary mt-1">{{ activity.time }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-inbox text-4xl text-text-secondary mb-3"></i>
+                <p class="text-text-secondary">No recent activity</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% else %}
+<!-- Student Dashboard -->
+
+<!-- Current Event -->
+{% if current_event %}
+<div class="card mb-8">
+    <div class="card-body">
+        <div class="flex items-start justify-between mb-4">
+            <div>
+                <span class="badge badge-success mb-2">
+                    <i class="fas fa-calendar-check"></i>
+                    Active Event
+                </span>
+                <h3 class="text-2xl font-bold text-text-primary mb-2">{{ current_event.name }}</h3>
+                <p class="text-text-secondary">{{ current_event.description }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar text-primary"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Date</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_event.date }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-accent-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-accent"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Time</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_event.time }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-success-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-map-marker-alt text-success"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Location</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_event.location }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex items-center space-x-4">
+            <a href="{{ current_event.registration_link }}" class="btn-primary-gradient">
+                <i class="fas fa-user-plus mr-2"></i>
+                Register Now
+            </a>
+            {% if current_event.qr_code %}
+            <div class="flex items-center space-x-2">
+                <img src="{{ current_event.qr_code }}" alt="QR Code" class="w-24 h-24 border-2 border-secondary-200 rounded-lg">
+                <p class="text-xs text-text-secondary">Scan to register</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card mb-8">
+    <div class="card-body text-center py-12">
+        <i class="fas fa-calendar-times text-5xl text-text-secondary mb-4"></i>
+        <h3 class="text-xl font-semibold text-text-primary mb-2">No Active Events</h3>
+        <p class="text-text-secondary">Check back later for upcoming events</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- My Certificates -->
+<div class="card">
+    <div class="card-header">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-text-primary">
+                <i class="fas fa-certificate mr-2"></i>My Certificates
+            </h3>
+            <span class="badge badge-primary">{{ certificates|length if certificates else 0 }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if certificates %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for cert in certificates %}
+                <div class="border border-secondary-200 rounded-lg p-4 hover:shadow-md transition-fast">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i>
+                            Completed
+                        </span>
+                        <button class="btn-icon" onclick="downloadCertificate('{{ cert.id }}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                    <h4 class="font-semibold text-text-primary mb-1">{{ cert.event_name }}</h4>
+                    <p class="text-xs text-text-secondary">{{ cert.date }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-certificate text-4xl text-text-secondary mb-3"></i>
+                <p class="text-text-secondary">No certificates yet</p>
+                <p class="text-xs text-text-secondary mt-1">Participate in events to earn certificates</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endif %}
+
+<script>
+function downloadCertificate(certId) {
+    window.location.href = `/download-certificate/${certId}`;
+}
+</script>
+{% endblock %}

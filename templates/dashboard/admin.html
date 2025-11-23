@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Merito{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="mb-8 bg-particles">
+    <div class="frosted-glass rounded-2xl p-6 shadow-2xl glow-effect">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-text-primary mb-2">
+                    Welcome back, {{ current_user.name }}! 👋
+                </h2>
+                <p class="text-text-secondary mb-2">
+                    Manage your events and generate certificates efficiently
+                </p>
+                <p class="text-sm merito-tagline">
+                    <i class="fas fa-quote-left mr-1"></i>
+                    It's not just about the certifications
+                    <i class="fas fa-quote-right ml-1"></i>
+                </p>
+            </div>
+            <div class="hidden md:block">
+                <img src="{{ url_for('static', filename='images/merito-logo.png') }}" alt="Merito Logo" class="h-20 w-20 rounded-full shadow-lg scroll-glow object-cover">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Total Users -->
+    <div class="stat-card stat-card-brand frosted-glass hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Total Users</p>
+                <p class="text-3xl font-bold text-brand-purple">{{ stats.total_users }}</p>
+                <p class="text-xs text-accent mt-2">
+                    <i class="fas fa-users mr-1"></i>
+                    Registered
+                </p>
+            </div>
+            <div class="icon-brand">
+                <i class="fas fa-users text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Events -->
+    <div class="stat-card stat-card-brand frosted-glass hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Total Events</p>
+                <p class="text-3xl font-bold text-brand-purple">{{ stats.total_events }}</p>
+                <p class="text-xs text-success mt-2">
+                    <i class="fas fa-calendar-check mr-1"></i>
+                    Published
+                </p>
+            </div>
+            <div class="icon-brand">
+                <i class="fas fa-calendar-alt text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Issued -->
+    <div class="stat-card stat-card-brand frosted-glass hover-lift">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-text-secondary mb-1">Certificates</p>
+                <p class="text-3xl font-bold text-brand-purple">{{ stats.certificates_issued }}</p>
+                <p class="text-xs text-warning mt-2">
+                    <i class="fas fa-certificate mr-1"></i>
+                    Generated
+                </p>
+            </div>
+            <div class="icon-brand">
+                <i class="fas fa-scroll text-xl certificate-float"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <a href="{{ url_for('manage_events') }}" class="card card-brand hover-brand p-6 frosted-glass hover-lift">
+        <div class="flex items-start mb-4 gap-4">
+            <div class="icon-brand flex-shrink-0">
+                <i class="fas fa-calendar-plus text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-semibold text-brand-purple mb-1">Manage Events</h3>
+                <p class="text-sm text-text-secondary">Create and organize events</p>
+            </div>
+        </div>
+        <div class="flex items-center text-brand-purple text-sm font-medium ml-16">
+            Go to Events <i class="fas fa-arrow-right ml-2"></i>
+        </div>
+    </a>
+
+    <a href="{{ url_for('certificates') }}" class="card card-brand hover-brand p-6 frosted-glass hover-lift">
+        <div class="flex items-start mb-4 gap-4">
+            <div class="icon-brand flex-shrink-0">
+                <i class="fas fa-certificate text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-semibold text-brand-purple mb-1">Generate Certificates</h3>
+                <p class="text-sm text-text-secondary">Bulk certificate creation</p>
+            </div>
+        </div>
+        <div class="flex items-center text-brand-purple text-sm font-medium ml-16">
+            Generate Now <i class="fas fa-arrow-right ml-2"></i>
+        </div>
+    </a>
+
+    <a href="{{ url_for('winner_certificates') }}" class="card card-brand hover-brand p-6 frosted-glass hover-lift">
+        <div class="flex items-start mb-4 gap-4">
+            <div class="icon-brand flex-shrink-0">
+                <i class="fas fa-trophy text-xl"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-lg font-semibold text-brand-purple mb-1">Winner Certificates</h3>
+                <p class="text-sm text-text-secondary">Award certificates</p>
+            </div>
+        </div>
+        <div class="flex items-center text-brand-purple text-sm font-medium ml-16">
+            Create Awards <i class="fas fa-arrow-right ml-2"></i>
+        </div>
+    </a>
+</div>
+
+<!-- Recent Certificate Jobs -->
+<div class="card frosted-glass">
+    <div class="card-header">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-text-primary">
+                <i class="fas fa-history mr-2"></i>Recent Certificate Jobs
+            </h3>
+            <span class="badge-brand">{{ recent_jobs|length }} jobs</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if recent_jobs %}
+            <div class="space-y-4">
+                {% for job in recent_jobs %}
+                <div class="flex items-start space-x-3 p-3 rounded-lg hover:bg-brand-gradient-light transition-fast border border-transparent hover:border-brand-purple">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 bg-brand-gradient rounded-lg flex items-center justify-center">
+                            <i class="fas fa-{% if job.mode == 'winner' %}trophy{% else %}certificate{% endif %} text-white"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-text-primary">
+                            {{ job.count }} certificates generated
+                            {% if job.mode == 'winner' %}
+                            <span class="badge badge-warning ml-2">Winner</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-xs text-text-secondary mt-1">
+                            <i class="fas fa-user mr-1"></i>{{ job.created_by }} • 
+                            <i class="fas fa-clock mr-1"></i>{{ job.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                        </p>
+                    </div>
+                    <a href="/{{ job.zip_path }}" class="btn-icon text-brand-purple" title="Download">
+                        <i class="fas fa-download"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-inbox text-4xl text-text-secondary mb-3"></i>
+                <p class="text-text-secondary">No certificate jobs yet</p>
+                <a href="{{ url_for('certificates') }}" class="btn-brand mt-4">
+                    <i class="fas fa-plus mr-2"></i>
+                    Generate Your First Certificate
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

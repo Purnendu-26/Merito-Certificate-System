@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate Generator - Merito{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-3xl font-bold text-text-primary mb-2">Certificate Generator</h2>
+            <p class="text-text-secondary">Create and customize certificates in bulk from Excel data</p>
+        </div>
+        <div class="bg-primary-50 px-4 py-2 rounded-lg">
+            <div class="flex items-center">
+                <i class="fas fa-calendar-alt text-primary mr-2"></i>
+                <span class="text-primary font-medium">{{ current_date }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Steps -->
+<div class="mb-8">
+    <div class="bg-surface rounded-xl p-6 shadow-sm border border-secondary-200">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
+                        1
+                    </div>
+                    <span class="ml-3 text-text-primary font-medium">Upload Data</span>
+                </div>
+                <div class="w-16 h-1 bg-secondary-200 rounded"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-secondary-200 text-text-secondary rounded-full flex items-center justify-center text-sm font-medium">
+                        2
+                    </div>
+                    <span class="ml-3 text-text-secondary">Configure</span>
+                </div>
+                <div class="w-16 h-1 bg-secondary-200 rounded"></div>
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-secondary-200 text-text-secondary rounded-full flex items-center justify-center text-sm font-medium">
+                        3
+                    </div>
+                    <span class="ml-3 text-text-secondary">Generate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left Column - File Upload & Data Preview -->
+    <div class="lg:col-span-2 space-y-8">
+        <!-- File Upload Section -->
+        <div class="card">
+            <div class="card-header">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-text-primary">
+                            <i class="fas fa-cloud-upload-alt mr-2"></i>Upload Excel Data
+                        </h3>
+                        <p class="text-text-secondary text-sm mt-1">Upload .xlsx or .csv file with participant data</p>
+                    </div>
+                    <span class="text-xs text-text-secondary">Max: 10MB</span>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <!-- Drop Zone -->
+                <div class="drop-zone cursor-pointer" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <div id="dropZoneContent">
+                        <div class="mx-auto w-16 h-16 bg-primary-50 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-cloud-upload-alt text-2xl text-primary"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-text-primary mb-2">Drop your Excel file here</h4>
+                        <p class="text-text-secondary mb-4">or click to browse files</p>
+                        <div class="flex items-center justify-center space-x-4 text-sm text-text-secondary">
+                            <span class="flex items-center">
+                                <i class="fas fa-file-excel text-success mr-1"></i>
+                                .xlsx
+                            </span>
+                            <span class="flex items-center">
+                                <i class="fas fa-file-csv text-warning mr-1"></i>
+                                .csv
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- File Upload Success -->
+                    <div id="uploadSuccess" class="hidden">
+                        <div class="mx-auto w-16 h-16 bg-success-50 rounded-full flex items-center justify-center mb-4">
+                            <i class="fas fa-check-circle text-2xl text-success"></i>
+                        </div>
+                        <h4 class="text-lg font-medium text-text-primary mb-2">File Uploaded Successfully</h4>
+                        <p id="fileName" class="text-text-secondary mb-4"></p>
+                        <button onclick="resetUpload()" class="text-primary hover:text-primary-700 text-sm font-medium">
+                            <i class="fas fa-redo mr-1"></i>Upload Different File
+                        </button>
+                    </div>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".xlsx,.csv" class="hidden" onchange="handleFileUpload(event)">
+                
+                <!-- File Info -->
+                <div id="fileInfo" class="hidden mt-4 p-4 bg-accent-50 rounded-lg border border-accent-200">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-excel text-success mr-3 text-2xl"></i>
+                            <div>
+                                <p id="fileInfoName" class="font-medium text-text-primary"></p>
+                                <p id="fileInfoSize" class="text-sm text-text-secondary"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span id="recordCount" class="text-sm font-medium text-accent"></span>
+                            <button onclick="resetUpload()" class="btn-icon text-error">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Preview Section -->
+        <div id="dataPreviewSection" class="hidden card">
+            <div class="card-header">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-text-primary">
+                            <i class="fas fa-table mr-2"></i>Data Preview
+                        </h3>
+                        <p class="text-text-secondary text-sm mt-1">Review your data before generating certificates</p>
+                    </div>
+                    <span id="totalRecords" class="badge badge-primary"></span>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <div class="overflow-x-auto">
+                    <table id="dataTable" class="data-table">
+                        <thead>
+                            <tr id="tableHeaders"></tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column - Configuration -->
+    <div class="space-y-8">
+        <!-- Template Selection -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-lg font-semibold text-text-primary">
+                    <i class="fas fa-palette mr-2"></i>Certificate Template
+                </h3>
+                <p class="text-text-secondary text-sm mt-1">Choose or upload a template</p>
+            </div>
+            
+            <div class="card-body space-y-4">
+                <!-- Pre-loaded Templates -->
+                <div class="space-y-3">
+                    <label class="flex items-center p-4 border-2 border-secondary-200 rounded-lg cursor-pointer hover:border-primary transition-fast">
+                        <input type="radio" name="template" value="classic" class="h-4 w-4 text-primary" checked>
+                        <div class="ml-3 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-text-primary">Classic Template</p>
+                                    <p class="text-xs text-text-secondary">Traditional design with elegant borders</p>
+                                </div>
+                                <i class="fas fa-certificate text-primary text-xl"></i>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-4 border-2 border-secondary-200 rounded-lg cursor-pointer hover:border-primary transition-fast">
+                        <input type="radio" name="template" value="modern" class="h-4 w-4 text-primary">
+                        <div class="ml-3 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-text-primary">Modern Template</p>
+                                    <p class="text-xs text-text-secondary">Clean and minimalist design</p>
+                                </div>
+                                <i class="fas fa-award text-accent text-xl"></i>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-4 border-2 border-secondary-200 rounded-lg cursor-pointer hover:border-primary transition-fast">
+                        <input type="radio" name="template" value="academic" class="h-4 w-4 text-primary">
+                        <div class="ml-3 flex-1">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-text-primary">Academic Template</p>
+                                    <p class="text-xs text-text-secondary">Formal academic institution style</p>
+                                </div>
+                                <i class="fas fa-graduation-cap text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+                
+                <!-- Custom Template Upload -->
+                <div class="border-2 border-dashed border-secondary-300 rounded-lg p-4">
+                    <div class="text-center">
+                        <i class="fas fa-upload text-2xl text-text-secondary mb-2"></i>
+                        <p class="text-sm font-medium text-text-primary">Upload Custom Template</p>
+                        <p class="text-xs text-text-secondary mb-3">PNG, JPG up to 5MB</p>
+                        <input type="file" id="customTemplate" accept=".png,.jpg,.jpeg" class="hidden">
+                        <button onclick="document.getElementById('customTemplate').click()" class="btn-secondary text-sm">
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Options -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-lg font-semibold text-text-primary">
+                    <i class="fas fa-cog mr-2"></i>Configuration
+                </h3>
+            </div>
+            
+            <div class="card-body space-y-6">
+                <!-- Font Selection -->
+                <div>
+                    <label class="block text-sm font-medium text-text-primary mb-3">Font Family</label>
+                    <select class="w-full px-4 py-2 border border-secondary-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary">
+                        <option value="inter">Inter - Modern Sans Serif</option>
+                        <option value="serif">Times - Classic Serif</option>
+                        <option value="script">Script - Elegant Cursive</option>
+                        <option value="mono">Mono - Technical Style</option>
+                    </select>
+                </div>
+
+                <!-- Certificate Date -->
+                <div class="floating-label-group">
+                    <input type="date" id="certificateDate" class="floating-label-input" placeholder=" " value="{{ current_date }}">
+                    <label for="certificateDate" class="floating-label">Certificate Date</label>
+                </div>
+
+                <!-- Event Title -->
+                <div class="floating-label-group">
+                    <input type="text" id="eventTitle" class="floating-label-input" placeholder=" " value="Annual Tech Conference 2025">
+                    <label for="eventTitle" class="floating-label">Event Title</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3">
+            <button id="coordinateBtn" class="w-full btn-secondary" disabled>
+                <i class="fas fa-crosshairs mr-2"></i>Map Coordinates
+            </button>
+            
+            <button id="previewBtn" class="w-full btn-secondary" disabled>
+                <i class="fas fa-eye mr-2"></i>Preview Certificate
+            </button>
+            
+            <button id="generateBtn" class="w-full btn-primary-gradient" disabled>
+                <i class="fas fa-download mr-2"></i>Generate All Certificates
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Show loading
+    loading.show('Processing file...');
+    
+    // Simulate file processing
+    setTimeout(() => {
+        document.getElementById('dropZoneContent').classList.add('hidden');
+        document.getElementById('uploadSuccess').classList.remove('hidden');
+        document.getElementById('fileName').textContent = file.name;
+        
+        document.getElementById('fileInfo').classList.remove('hidden');
+        document.getElementById('fileInfoName').textContent = file.name;
+        document.getElementById('fileInfoSize').textContent = formatFileSize(file.size);
+        document.getElementById('recordCount').textContent = '50 records';
+        
+        document.getElementById('dataPreviewSection').classList.remove('hidden');
+        document.getElementById('totalRecords').textContent = '50 records';
+        
+        // Enable buttons
+        document.getElementById('coordinateBtn').disabled = false;
+        document.getElementById('previewBtn').disabled = false;
+        document.getElementById('generateBtn').disabled = false;
+        
+        loading.hide();
+        toast.success('File uploaded successfully!');
+    }, 1500);
+}
+
+function resetUpload() {
+    document.getElementById('dropZoneContent').classList.remove('hidden');
+    document.getElementById('uploadSuccess').classList.add('hidden');
+    document.getElementById('fileInfo').classList.add('hidden');
+    document.getElementById('dataPreviewSection').classList.add('hidden');
+    document.getElementById('fileInput').value = '';
+    
+    // Disable buttons
+    document.getElementById('coordinateBtn').disabled = true;
+    document.getElementById('previewBtn').disabled = true;
+    document.getElementById('generateBtn').disabled = true;
+}
+
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+</script>
+{% endblock %}

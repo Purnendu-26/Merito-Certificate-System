@@ -1,0 +1,36 @@
+# Core Flask Framework
+Flask==3.0.3
+Werkzeug==3.0.4
+# Database
+pymongo==4.8.0
+pymongo[srv]==4.8.0
+dnspython==2.6.1
+certifi>=2023.7.22
+# Environment Variables
+python-dotenv==1.0.1
+# Image Processing
+Pillow==10.4.0
+# Data Processing
+pandas==2.2.2
+openpyxl==3.1.5
+# QR Code Generation
+qrcode==7.4.2
+# PDF Generation
+reportlab==4.2.2
+# Additional Flask Extensions (if needed)
+Flask-WTF==1.2.1
+WTForms==3.1.2
+# Security
+email-validator==2.1.0
+
+# Email sending
+Flask-Mail==0.9.1
+# BSON Support (included with pymongo but explicit for clarity)
+# bson is included in pymongo
+# Optional: For better QR code image support
+qrcode[pil]==7.4.2
+# Google Gemini AI
+google-generativeai==0.8.3 
+# P
+roduction server
+gunicorn==21.2.0

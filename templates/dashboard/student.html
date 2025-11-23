@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Merito{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="mb-8 bg-particles">
+    <div class="frosted-glass rounded-2xl p-6 shadow-2xl glow-effect">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-text-primary mb-2">
+                    Welcome back, {{ current_user.name }}! 👋
+                </h2>
+                <p class="text-text-secondary mb-2">
+                    Discover upcoming events and view your certificates
+                </p>
+                <p class="text-sm merito-tagline">
+                    <i class="fas fa-quote-left mr-1"></i>
+                    It's not just about the certifications
+                    <i class="fas fa-quote-right ml-1"></i>
+                </p>
+            </div>
+            <div class="hidden md:block">
+                <img src="{{ url_for('static', filename='images/merito-logo.png') }}" alt="Merito Logo" class="h-20 w-20 rounded-full shadow-lg scroll-glow object-cover">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Current Event -->
+{% if event %}
+<div class="card frosted-glass mb-8 hover-lift">
+    <div class="card-body">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+                <span class="badge-brand mb-3">
+                    <i class="fas fa-calendar-check"></i>
+                    Active Event
+                </span>
+                <h3 class="text-2xl font-bold text-brand-purple mb-2">{{ event.title }}</h3>
+                <p class="text-text-secondary">{{ event.description }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-brand-gradient rounded-lg flex items-center justify-center">
+                    <i class="fas fa-calendar text-white"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Date</p>
+                    <p class="text-sm font-medium text-text-primary">{{ event.date }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-brand-gradient rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-white"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Time</p>
+                    <p class="text-sm font-medium text-text-primary">{{ event.time }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-brand-gradient rounded-lg flex items-center justify-center">
+                    <i class="fas fa-map-marker-alt text-white"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Location</p>
+                    <p class="text-sm font-medium text-text-primary">{{ event.location }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI-Generated Session Highlights -->
+        {% if event.summary_points %}
+        <div class="mt-8 p-6 rounded-xl border-2 shadow-sm" style="background: linear-gradient(135deg, rgba(81, 40, 136, 0.05) 0%, rgba(81, 40, 136, 0.02) 100%); border-color: rgba(81, 40, 136, 0.3);">
+            <h4 class="text-lg font-semibold mb-4 flex items-center" style="color: #512888;">
+                <i class="fas fa-lightbulb mr-2 text-xl"></i>
+                What You'll Learn in This Session
+            </h4>
+            <ul class="space-y-3 mb-1">
+                {% for point in event.summary_points %}
+                <li class="flex items-start text-text-primary pl-1">
+                    <i class="fas fa-check-circle mt-0.5 mr-3 flex-shrink-0 text-base" style="color: #512888;"></i>
+                    <span class="text-sm leading-relaxed pr-2">{{ point }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if event.key_topics %}
+            <div class="mt-5 pt-5 border-t" style="border-color: rgba(81, 40, 136, 0.2);">
+                <p class="text-xs uppercase tracking-wider mb-3 font-semibold" style="color: #512888;">Key Topics</p>
+                <div class="flex flex-wrap gap-2">
+                    {% for topic in event.key_topics %}
+                    <span class="px-4 py-1.5 rounded-full text-xs font-medium shadow-sm" style="background: rgba(81, 40, 136, 0.15); color: #512888;">
+                        {{ topic }}
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center gap-4">
+            <a href="{{ event.registration_link }}" target="_blank" class="btn-brand w-full sm:w-auto">
+                <i class="fas fa-user-plus mr-2"></i>
+                Register Now
+            </a>
+            {% if event.registration_qr %}
+            <div class="flex items-center space-x-3 p-4 rounded-lg border" style="background: rgba(81, 40, 136, 0.05); border-color: #512888;">
+                <img src="{{ url_for('static', filename=event.registration_qr) }}" alt="QR Code" class="w-24 h-24 rounded-lg bg-white p-2" onerror="this.parentElement.style.display='none';">
+                <div>
+                    <p class="text-sm font-medium" style="color: #512888;">Scan to Register</p>
+                    <p class="text-xs text-text-secondary">Quick registration via QR code</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Event Poster (if available) -->
+        {% if event.poster_image %}
+        <div class="mt-6">
+            <p class="text-sm font-medium text-text-secondary mb-2">
+                <i class="fas fa-image mr-2"></i>Event Poster
+            </p>
+            <img src="{{ url_for('static', filename=event.poster_image) }}" alt="Event Poster" class="w-full rounded-lg border border-secondary-200 shadow-md hover:shadow-lg transition-shadow cursor-pointer" onclick="window.open(this.src, '_blank')">
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="card frosted-glass mb-8">
+    <div class="card-body text-center py-12">
+        <i class="fas fa-calendar-times text-5xl text-text-secondary mb-4 certificate-float"></i>
+        <h3 class="text-xl font-semibold text-text-primary mb-2">No Active Events</h3>
+        <p class="text-text-secondary mb-4">Check back later for upcoming events</p>
+        <p class="text-sm merito-tagline">
+            <i class="fas fa-quote-left mr-1"></i>
+            It's not just about the certifications
+            <i class="fas fa-quote-right ml-1"></i>
+        </p>
+    </div>
+</div>
+{% endif %}
+
+<!-- User Info Card -->
+<div class="card frosted-glass hover-lift">
+    <div class="card-header">
+        <h3 class="text-lg font-semibold text-text-primary">
+            <i class="fas fa-user-circle mr-2"></i>Your Profile
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex items-center space-x-3">
+                <div class="icon-brand">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Name</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_user.name }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="icon-brand">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Email</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_user.email }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="icon-brand">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Designation</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_user.designation }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="icon-brand">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-text-secondary">Course</p>
+                    <p class="text-sm font-medium text-text-primary">{{ current_user.course }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

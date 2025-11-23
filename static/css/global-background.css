@@ -1,0 +1,34 @@
+/* Global Background Color - Lavender Theme */
+body {
+    background-color: #E6E6FA !important;
+    min-height: 100vh;
+}
+
+/* Override any white backgrounds */
+.bg-background {
+    background-color: #E6E6FA !important;
+}
+
+/* Ensure main content area has lavender background */
+main {
+    background-color: #E6E6FA;
+}
+
+/* Header with lavender background */
+header,
+.header {
+    background-color: #E6E6FA !important;
+}
+
+/* Footer with lavender background */
+footer,
+.footer {
+    background-color: #E6E6FA !important;
+}
+
+/* Keep cards and surfaces white for contrast */
+.bg-surface,
+.card,
+.frosted-glass {
+    background-color: #FFFFFF;
+}

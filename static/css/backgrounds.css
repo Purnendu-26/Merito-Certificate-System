@@ -1,0 +1,349 @@
+/* ===================================
+   MERITO BACKGROUND STYLES
+   Beautiful backgrounds and visual effects
+   =================================== */
+
+/* Animated Gradient Background */
+.bg-animated-gradient {
+  background: linear-gradient(-45deg, #512888, #4066E0, #5a7ef0, #3d1f66);
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Mesh Gradient Background */
+.bg-mesh-gradient {
+  background: 
+    radial-gradient(at 40% 20%, rgba(81, 40, 136, 0.08) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, rgba(64, 102, 224, 0.08) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(81, 40, 136, 0.08) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, rgba(64, 102, 224, 0.08) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(81, 40, 136, 0.08) 0px, transparent 50%),
+    radial-gradient(at 80% 100%, rgba(64, 102, 224, 0.08) 0px, transparent 50%);
+  background-color: #E6E6FA;
+}
+
+/* Floating Particles Background */
+.bg-particles {
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-particles::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(107, 62, 122, 0.1) 1px, transparent 1px),
+    radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.1) 1px, transparent 1px),
+    radial-gradient(circle at 40% 20%, rgba(139, 90, 155, 0.1) 1px, transparent 1px),
+    radial-gradient(circle at 60% 70%, rgba(59, 130, 246, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px, 80px 80px, 100px 100px, 120px 120px;
+  animation: particleFloat 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes particleFloat {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100px);
+  }
+}
+
+/* Wave Background */
+.bg-wave {
+  position: relative;
+  background: linear-gradient(135deg, #512888 0%, #4066E0 100%);
+}
+
+.bg-wave::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='1' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,106.7C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E") no-repeat bottom;
+  background-size: cover;
+}
+
+/* Certificate Pattern Background */
+.bg-certificate-pattern {
+  background-color: #FAFAFA;
+  background-image: 
+    repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(107, 62, 122, 0.03) 35px, rgba(107, 62, 122, 0.03) 70px),
+    repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(37, 99, 235, 0.03) 35px, rgba(37, 99, 235, 0.03) 70px);
+}
+
+/* Glassmorphism Effect */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(231, 231, 231, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(81, 40, 136, 0.1);
+}
+
+/* Frosted Glass Card */
+.frosted-glass {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(231, 231, 231, 0.8);
+  box-shadow: 0 8px 32px 0 rgba(81, 40, 136, 0.12);
+}
+
+/* Gradient Overlay */
+.gradient-overlay {
+  position: relative;
+}
+
+.gradient-overlay::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(107, 62, 122, 0.9) 0%, rgba(37, 99, 235, 0.9) 100%);
+  z-index: 1;
+}
+
+.gradient-overlay > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Dot Pattern Background */
+.bg-dots {
+  background-color: #FAFAFA;
+  background-image: radial-gradient(rgba(107, 62, 122, 0.15) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Grid Pattern Background */
+.bg-grid {
+  background-color: #FAFAFA;
+  background-image: 
+    linear-gradient(rgba(107, 62, 122, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 62, 122, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Diagonal Stripes */
+.bg-stripes {
+  background: repeating-linear-gradient(
+    45deg,
+    #FAFAFA,
+    #FAFAFA 10px,
+    rgba(107, 62, 122, 0.03) 10px,
+    rgba(107, 62, 122, 0.03) 20px
+  );
+}
+
+/* Radial Gradient Background */
+.bg-radial {
+  background: radial-gradient(circle at center, rgba(107, 62, 122, 0.1) 0%, transparent 70%),
+              radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),
+              radial-gradient(circle at 20% 80%, rgba(139, 90, 155, 0.1) 0%, transparent 50%);
+  background-color: #FAFAFA;
+}
+
+/* Spotlight Effect */
+.bg-spotlight {
+  position: relative;
+  background: #FAFAFA;
+}
+
+.bg-spotlight::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(107, 62, 122, 0.1) 0%, transparent 50%);
+  animation: spotlight 10s ease-in-out infinite;
+}
+
+@keyframes spotlight {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(20%, 20%);
+  }
+}
+
+/* Bubble Background */
+.bg-bubbles {
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-bubbles::before,
+.bg-bubbles::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(107, 62, 122, 0.05);
+  animation: float 20s infinite;
+}
+
+.bg-bubbles::before {
+  width: 300px;
+  height: 300px;
+  top: -150px;
+  left: -150px;
+  animation-delay: 0s;
+}
+
+.bg-bubbles::after {
+  width: 400px;
+  height: 400px;
+  bottom: -200px;
+  right: -200px;
+  background: rgba(37, 99, 235, 0.05);
+  animation-delay: 5s;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-50px) scale(1.1);
+  }
+}
+
+/* Geometric Shapes Background */
+.bg-geometric {
+  background-color: #FAFAFA;
+  background-image: 
+    linear-gradient(30deg, rgba(107, 62, 122, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(107, 62, 122, 0.05) 87.5%, rgba(107, 62, 122, 0.05)),
+    linear-gradient(150deg, rgba(107, 62, 122, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(107, 62, 122, 0.05) 87.5%, rgba(107, 62, 122, 0.05)),
+    linear-gradient(30deg, rgba(37, 99, 235, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(37, 99, 235, 0.05) 87.5%, rgba(37, 99, 235, 0.05)),
+    linear-gradient(150deg, rgba(37, 99, 235, 0.05) 12%, transparent 12.5%, transparent 87%, rgba(37, 99, 235, 0.05) 87.5%, rgba(37, 99, 235, 0.05));
+  background-size: 80px 140px;
+  background-position: 0 0, 0 0, 40px 70px, 40px 70px;
+}
+
+/* Shimmer Effect */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Glow Effect */
+.glow-effect {
+  box-shadow: 
+    0 0 20px rgba(81, 40, 136, 0.2),
+    0 0 40px rgba(64, 102, 224, 0.15),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+/* Neon Border */
+.neon-border {
+  border: 2px solid rgba(107, 62, 122, 0.5);
+  box-shadow: 
+    0 0 10px rgba(107, 62, 122, 0.5),
+    inset 0 0 10px rgba(107, 62, 122, 0.2);
+  animation: neonPulse 2s ease-in-out infinite;
+}
+
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 10px rgba(107, 62, 122, 0.5),
+      inset 0 0 10px rgba(107, 62, 122, 0.2);
+  }
+  50% {
+    box-shadow: 
+      0 0 20px rgba(107, 62, 122, 0.8),
+      inset 0 0 20px rgba(107, 62, 122, 0.4);
+  }
+}
+
+/* Parallax Background */
+.parallax-bg {
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Overlay Patterns */
+.overlay-pattern {
+  position: relative;
+}
+
+.overlay-pattern::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%236B3E7A' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Responsive Backgrounds */
+@media (max-width: 768px) {
+  .bg-wave::after {
+    height: 50px;
+  }
+  
+  .bg-bubbles::before,
+  .bg-bubbles::after {
+    display: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .bg-animated-gradient,
+  .bg-mesh-gradient,
+  .bg-particles,
+  .bg-wave,
+  .bg-certificate-pattern {
+    background: white !important;
+  }
+}

@@ -1,0 +1,259 @@
+/* ===================================
+   MERITO BRAND STYLES
+   Logo-inspired purple & blue theme
+   =================================== */
+
+/* Brand Color Variables */
+:root {
+  --merito-primary: #512888;
+  --merito-accent: #4066E0;
+  --merito-white: #FFFFFF;
+  --merito-secondary: #E7E7E7;
+  --merito-primary-dark: #3d1f66;
+  --merito-accent-light: #5a7ef0;
+}
+
+/* Logo Styles */
+.merito-logo {
+  transition: transform 0.3s ease;
+}
+
+.merito-logo:hover {
+  transform: scale(1.05);
+}
+
+/* Brand Gradient Backgrounds */
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #512888 0%, #4066E0 100%);
+}
+
+.bg-brand-gradient-light {
+  background: linear-gradient(135deg, rgba(81, 40, 136, 0.1) 0%, rgba(64, 102, 224, 0.1) 100%);
+}
+
+.bg-brand-purple {
+  background-color: #512888;
+}
+
+.bg-brand-blue {
+  background-color: #4066E0;
+}
+
+/* Brand Text Colors */
+.text-brand-purple {
+  color: #512888;
+}
+
+.text-brand-blue {
+  color: #4066E0;
+}
+
+/* Brand Border Colors */
+.border-brand-purple {
+  border-color: #512888;
+}
+
+.border-brand-blue {
+  border-color: #4066E0;
+}
+
+/* Tagline Styles */
+.merito-tagline {
+  color: #512888;
+  font-style: italic;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Brand Buttons */
+.btn-brand {
+  background: #4066E0;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(64, 102, 224, 0.3);
+}
+
+.btn-brand:hover {
+  background: #5a7ef0;
+  box-shadow: 0 4px 16px rgba(64, 102, 224, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-brand:active {
+  transform: translateY(0);
+  background: #3558c9;
+}
+
+/* Brand Cards */
+.card-brand {
+  border: 2px solid transparent;
+  background: linear-gradient(white, white) padding-box,
+              linear-gradient(135deg, #512888 0%, #4066E0 100%) border-box;
+  border-radius: 1rem;
+}
+
+.card-brand:hover {
+  box-shadow: 0 8px 24px rgba(81, 40, 136, 0.2);
+}
+
+/* Brand Badge */
+.badge-brand {
+  background: #4066E0;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Brand Icon Wrapper */
+.icon-brand {
+  background: linear-gradient(135deg, #512888 0%, #4066E0 100%);
+  color: white;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(81, 40, 136, 0.3);
+}
+
+/* Brand Accent Line */
+.accent-line-brand {
+  height: 4px;
+  background: linear-gradient(90deg, #512888 0%, #4066E0 100%);
+  border-radius: 2px;
+}
+
+/* Brand Hover Effect */
+.hover-brand {
+  transition: all 0.3s ease;
+}
+
+.hover-brand:hover {
+  background: linear-gradient(135deg, rgba(81, 40, 136, 0.05) 0%, rgba(64, 102, 224, 0.05) 100%);
+  border-color: #4066E0;
+}
+
+/* Brand Focus Ring */
+.focus-brand:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(64, 102, 224, 0.2);
+  border-color: #4066E0;
+}
+
+/* Certificate Icon Animation */
+@keyframes certificate-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.certificate-float {
+  animation: certificate-float 3s ease-in-out infinite;
+}
+
+/* Scroll Icon Animation */
+@keyframes scroll-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(81, 40, 136, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(81, 40, 136, 0.6);
+  }
+}
+
+.scroll-glow {
+  animation: scroll-glow 2s ease-in-out infinite;
+}
+
+/* Brand Stat Card */
+.stat-card-brand {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card-brand::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #512888 0%, #4066E0 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stat-card-brand:hover::before {
+  opacity: 1;
+}
+
+/* Brand Link */
+.link-brand {
+  color: #4066E0;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.link-brand:hover {
+  color: #5a7ef0;
+  text-decoration: underline;
+}
+
+/* Brand Input Focus */
+.input-brand:focus {
+  border-color: #4066E0;
+  box-shadow: 0 0 0 3px rgba(64, 102, 224, 0.1);
+}
+
+/* Brand Progress Bar */
+.progress-brand {
+  background: linear-gradient(90deg, #512888 0%, #4066E0 100%);
+  height: 0.5rem;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+/* Brand Divider */
+.divider-brand {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #512888 50%, transparent 100%);
+  margin: 2rem 0;
+}
+
+/* Brand Quote */
+.quote-brand {
+  border-left: 4px solid #512888;
+  padding-left: 1rem;
+  font-style: italic;
+  color: #512888;
+}
+
+/* Responsive Logo Sizes */
+@media (max-width: 768px) {
+  .merito-logo {
+    height: 2.5rem;
+    width: 2.5rem;
+  }
+  
+  .merito-tagline {
+    font-size: 0.75rem;
+  }
+}
+
+/* Print Styles for Logo */
+@media print {
+  .merito-logo {
+    filter: grayscale(100%);
+  }
+}

@@ -1,0 +1,408 @@
+/* ===================================
+   MERITO RESPONSIVE ENHANCEMENTS
+   Mobile-first responsive design
+   =================================== */
+
+/* ===================================
+   MOBILE STYLES (< 768px)
+   =================================== */
+
+@media (max-width: 767px) {
+  /* Typography Adjustments */
+  h1, .text-3xl {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+  
+  h2, .text-2xl {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+  
+  h3, .text-xl {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+  
+  /* Header Adjustments */
+  header .max-w-7xl {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  /* Navigation */
+  nav.hidden.md\\:flex {
+    display: none !important;
+  }
+  
+  /* Cards */
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  .card-body {
+    padding: 1rem;
+  }
+  
+  /* Stat Cards */
+  .stat-card {
+    padding: 1rem;
+  }
+  
+  /* Forms */
+  .floating-label-input {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+  
+  /* Buttons */
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .btn-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .btn-group > * {
+    width: 100%;
+  }
+  
+  /* Tables */
+  .data-table {
+    font-size: 0.875rem;
+  }
+  
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem 0.5rem;
+  }
+  
+  /* Modals */
+  .modal-content {
+    margin: 0.5rem;
+    max-height: calc(100vh - 1rem);
+    width: calc(100% - 1rem);
+  }
+  
+  /* Grid Adjustments */
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  
+  .lg\\:grid-cols-2,
+  .md\\:grid-cols-2 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  
+  /* Spacing Adjustments */
+  .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-left: 0;
+    margin-top: 0.5rem;
+  }
+  
+  /* Hide on Mobile */
+  .hidden-mobile {
+    display: none !important;
+  }
+  
+  /* Show on Mobile */
+  .show-mobile {
+    display: block !important;
+  }
+  
+  /* Stack Flex Items */
+  .flex-col-mobile {
+    flex-direction: column;
+  }
+  
+  /* Full Width on Mobile */
+  .w-full-mobile {
+    width: 100% !important;
+  }
+  
+  /* Progress Steps */
+  .step-indicator {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .step-line {
+    width: 2px;
+    height: 2rem;
+    margin-left: 1rem;
+  }
+  
+  /* File Upload Zone */
+  .drop-zone {
+    padding: 1.5rem 1rem;
+  }
+  
+  /* Toast Notifications */
+  #toast-container {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: 0.5rem;
+  }
+  
+  .toast {
+    font-size: 0.875rem;
+  }
+}
+
+/* ===================================
+   TABLET STYLES (768px - 1023px)
+   =================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Grid Adjustments */
+  .lg\\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  
+  .lg\\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  
+  /* Cards */
+  .card-body {
+    padding: 1.25rem;
+  }
+  
+  /* Modals */
+  .modal-content {
+    margin: 2rem;
+    max-width: calc(100% - 4rem);
+  }
+}
+
+/* ===================================
+   DESKTOP STYLES (>= 1024px)
+   =================================== */
+
+@media (min-width: 1024px) {
+  /* Enhanced Hover Effects */
+  .hover\\:scale-105:hover {
+    transform: scale(1.05);
+  }
+  
+  /* Sidebar Layouts */
+  .sidebar-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2rem;
+  }
+  
+  /* Multi-column Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* ===================================
+   TOUCH DEVICE OPTIMIZATIONS
+   =================================== */
+
+@media (hover: none) and (pointer: coarse) {
+  /* Larger Touch Targets */
+  button,
+  a,
+  input[type="checkbox"],
+  input[type="radio"],
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Remove Hover Effects */
+  .hover\\:bg-secondary-50:hover,
+  .hover\\:text-primary:hover {
+    background-color: inherit;
+    color: inherit;
+  }
+  
+  /* Tap Highlight */
+  * {
+    -webkit-tap-highlight-color: rgba(37, 99, 235, 0.1);
+  }
+}
+
+/* ===================================
+   PRINT STYLES
+   =================================== */
+
+@media print {
+  /* Hide Navigation */
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  
+  /* Optimize for Print */
+  body {
+    background: white;
+    color: black;
+  }
+  
+  .card,
+  .data-table {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+  
+  /* Page Breaks */
+  .page-break {
+    page-break-after: always;
+  }
+  
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+}
+
+/* ===================================
+   REDUCED MOTION
+   =================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===================================
+   DARK MODE SUPPORT (Future)
+   =================================== */
+
+@media (prefers-color-scheme: dark) {
+  /* Uncomment when implementing dark mode */
+  /*
+  :root {
+    --color-background: #0f172a;
+    --color-surface: #1e293b;
+    --color-text-primary: #f1f5f9;
+    --color-text-secondary: #94a3b8;
+    --border-color: #334155;
+  }
+  */
+}
+
+/* ===================================
+   LANDSCAPE ORIENTATION
+   =================================== */
+
+@media (max-width: 767px) and (orientation: landscape) {
+  /* Reduce vertical spacing in landscape */
+  .py-8 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  
+  .my-8 {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+  
+  /* Adjust modal height */
+  .modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* ===================================
+   UTILITY CLASSES
+   =================================== */
+
+/* Responsive Text Alignment */
+@media (max-width: 767px) {
+  .text-center-mobile {
+    text-align: center;
+  }
+  
+  .text-left-mobile {
+    text-align: left;
+  }
+}
+
+/* Responsive Display */
+@media (max-width: 767px) {
+  .block-mobile {
+    display: block !important;
+  }
+  
+  .flex-mobile {
+    display: flex !important;
+  }
+  
+  .hidden-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .hidden-tablet {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hidden-desktop {
+    display: none !important;
+  }
+}
+
+/* Responsive Padding */
+@media (max-width: 767px) {
+  .px-mobile-4 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .py-mobile-4 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+}
+
+/* Responsive Margins */
+@media (max-width: 767px) {
+  .mx-mobile-auto {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .mt-mobile-4 {
+    margin-top: 1rem;
+  }
+  
+  .mb-mobile-4 {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Container Queries (Modern Browsers) */
+@supports (container-type: inline-size) {
+  .container-query {
+    container-type: inline-size;
+  }
+  
+  @container (max-width: 400px) {
+    .container-query .card {
+      padding: 0.75rem;
+    }
+  }
+}
