@@ -25,7 +25,7 @@ git add .
 git commit -m "Initial commit - Merito Certificate System"
 
 # Create repository on GitHub first, then:
-git remote add origin https://github.com/YOUR-USERNAME/merito-certificate-system.git
+git remote add origin https://github.com/Purnendu-26/merito-certificate-system.git
 
 # Push
 git branch -M main
